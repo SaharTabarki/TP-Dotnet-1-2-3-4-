@@ -1,0 +1,10 @@
+@model IEnumerable<ASPCoreFirstApp.Models.ViewModels.CustomerListItemViewModel>
+@foreach (var customer in Model)
+{
+    <tr>
+        <td>@customer.Name</td>
+        <td>@customer.Email</td>
+        <td>@customer.MembershipTypeName</td>
+        <td>@customer.DiscountPercent %</td>
+    </tr>
+}

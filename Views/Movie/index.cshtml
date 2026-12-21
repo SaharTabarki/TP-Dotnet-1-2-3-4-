@@ -1,0 +1,49 @@
+
+@model IEnumerable<ASPCoreFirstApp.Models.Movie>
+
+<h1>Liste des films</h1>
+
+<p>
+    <a asp-action="Create">Ajouter un film</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Id</th>
+
+            <th>
+                <a asp-controller="Movie"
+                   asp-action="Index"
+                   asp-route-sortOrder="@ViewBag.NameSortParm">
+                    Nom du film
+                </a>
+            </th>
+
+            <th>Genre</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var movie in Model)
+        {
+            <tr>
+                <td>@movie.Id</td>
+                <td>@movie.Name</td>
+                <td>@movie.Genre?.Name</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@movie.Id">
+                        Modifier
+                    </a>
+
+                    |
+
+                    <a asp-action="Delete" asp-route-id="@movie.Id">
+                        Supprimer
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

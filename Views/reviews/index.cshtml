@@ -1,0 +1,38 @@
+
+@model List<ASPCoreFirstApp.Models.MongoDB.Review>
+
+@{
+    ViewData["Title"] = "Avis des clients";
+}
+
+<h1>Avis des clients</h1>
+
+<a asp-action="Create" class="btn btn-primary mb-3">
+    Ajouter un avis
+</a>
+
+@if (Model.Count == 0)
+{
+    <p>Aucun avis disponible.</p>
+}
+else
+{
+    foreach (var review in Model)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+
+                <h5 class="card-title">
+                    Film n° @review.MovieId
+                </h5>
+
+                <p><strong>Client :</strong> @review.CustomerName</p>
+
+                <p><strong>Note :</strong> @review.Rating / 5</p>
+
+                <p><strong>Commentaire :</strong> @review.Comment</p>
+
+            </div>
+        </div>
+    }
+}
