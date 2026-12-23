@@ -51,7 +51,7 @@ namespace ASPCoreFirstApp.Migrations
                         new
                         {
                             Id = 3,
-                            Name = "Comédie"
+                            Name = "Science-fiction"
                         });
                 });
 
@@ -78,6 +78,29 @@ namespace ASPCoreFirstApp.Migrations
                     b.HasIndex("GenreId");
 
                     b.ToTable("Movies");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            GenreId = 1,
+                            IsAvailable = true,
+                            Name = "Gladiator"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            GenreId = 3,
+                            IsAvailable = true,
+                            Name = "Inception"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            GenreId = 3,
+                            IsAvailable = true,
+                            Name = "Interstellar"
+                        });
                 });
 
             modelBuilder.Entity("ASPCoreFirstApp.Models.Movie", b =>
