@@ -1,49 +1,188 @@
 
 @model IEnumerable<ASPCoreFirstApp.Models.Movie>
 
-<h1>Liste des films</h1>
+@{
+    ViewData["Title"] = "Liste des films";
+}
 
-<p>
-    <a asp-action="Create">Ajouter un film</a>
-</p>
+<style>
+    .movies-container {
+        max-width: 1100px;
+        margin: 35px auto;
+        padding: 25px;
+        background: #ffffff;
+        border-radius: 14px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.07);
+    }
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Id</th>
+    .movies-title {
+        font-weight: 700;
+        color: #263445;
+        margin-bottom: 8px;
+    }
 
-            <th>
-                <a asp-controller="Movie"
-                   asp-action="Index"
-                   asp-route-sortOrder="@ViewBag.NameSortParm">
-                    Nom du film
-                </a>
-            </th>
+    .movies-subtitle {
+        color: #718096;
+        margin-bottom: 25px;
+    }
 
-            <th>Genre</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
+    .btn-add {
+        background-color: #3157a4;
+        color: white;
+        padding: 10px 18px;
+        border-radius: 7px;
+        text-decoration: none;
+        display: inline-block;
+        margin-bottom: 20px;
+    }
 
-    <tbody>
-        @foreach (var movie in Model)
-        {
-            <tr>
-                <td>@movie.Id</td>
-                <td>@movie.Name</td>
-                <td>@movie.Genre?.Name</td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@movie.Id">
-                        Modifier
-                    </a>
+    .btn-add:hover {
+        background-color: #244580;
+        color: white;
+    }
 
-                    |
+    .movies-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
 
-                    <a asp-action="Delete" asp-route-id="@movie.Id">
-                        Supprimer
-                    </a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+    .movies-table thead {
+        background-color: #edf2f7;
+        color: #344054;
+    }
+
+    .movies-table th,
+    .movies-table td {
+        padding: 14px;
+        text-align: left;
+        border-bottom: 1px solid #e8edf3;
+    }
+
+    .movies-table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+
+    .status {
+        padding: 5px 11px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .available {
+        background-color: #dcfce7;
+        color: #166534;
+    }
+
+    .unavailable {
+        background-color: #fee2e2;
+        color: #991b1b;
+    }
+
+    .action-link {
+        text-decoration: none;
+        margin-right: 9px;
+        font-weight: 500;
+    }
+
+    .details-link {
+        color: #3157a4;
+    }
+
+    .edit-link {
+        color: #16805d;
+    }
+
+    .delete-link {
+        color: #dc3545;
+    }
+</style>
+
+<div class="movies-container">
+
+    <h1 class="movies-title">Liste des films</h1>
+
+    <p class="movies-subtitle">
+        Consultez le catalogue et gérez la disponibilité des films.
+    </p>
+
+    <a asp-action="Create" class="btn-add">
+        + Ajouter un film
+    </a>
+
+    <div class="table-responsive">
+        <table class="movies-table">
+
+            <thead>
+                <tr>
+                    <th>Id</th>
+
+                    <th>
+                        <a asp-controller="Movie"
+                           asp-action="Index"
+                           asp-route-sortOrder="@ViewBag.NameSortParm">
+                            Nom du film ↕
+                        </a>
+                    </th>
+
+                    <th>Genre</th>
+                    <th>Disponibilité</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var movie in Model)
+                {
+                    <tr>
+                        <td>@movie.Id</td>
+
+                        <td>
+                            <strong>@movie.Name</strong>
+                        </td>
+
+                        <td>@movie.Genre?.Name</td>
+
+                        <td>
+                            @if (movie.IsAvailable)
+                            {
+                                <span class="status available">
+                                    Disponible
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="status unavailable">
+                                    Loué
+                                </span>
+                            }
+                        </td>
+
+                        <td>
+                            <a asp-action="Details"
+                               asp-route-id="@movie.Id"
+                               class="action-link details-link">
+                                Détails
+                            </a>
+
+                            <a asp-action="Edit"
+                               asp-route-id="@movie.Id"
+                               class="action-link edit-link">
+                                Modifier
+                            </a>
+
+                            <a asp-action="Delete"
+                               asp-route-id="@movie.Id"
+                               class="action-link delete-link">
+                                Supprimer
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+    </div>
+
+</div>

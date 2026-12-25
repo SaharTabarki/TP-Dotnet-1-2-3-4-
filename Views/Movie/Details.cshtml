@@ -1,11 +1,158 @@
 
 @model ASPCoreFirstApp.Models.Movie
 
-<h1>Détails du film</h1>
+@{
+    ViewData["Title"] = "Détails du film";
+}
 
-<div>
-    <p>Id : @Model.Id</p>
-    <p>Name : @Model.Name</p>
+<style>
+    .details-container {
+        max-width: 650px;
+        margin: 45px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 14px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .details-title {
+        color: #263445;
+        font-weight: 700;
+        margin-bottom: 25px;
+    }
+
+    .movie-info {
+        background: #f8fafc;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 22px;
+    }
+
+    .movie-info p {
+        margin-bottom: 14px;
+        color: #475569;
+    }
+
+    .movie-info strong {
+        color: #263445;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 6px 13px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .available {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .unavailable {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .btn-rent {
+        background: #3157a4;
+        color: white;
+        border: none;
+        padding: 10px 22px;
+        border-radius: 7px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .btn-rent:hover {
+        background: #244580;
+    }
+
+    .btn-back {
+        display: inline-block;
+        margin-top: 18px;
+        color: #3157a4;
+        text-decoration: none;
+    }
+
+    .btn-back:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="details-container">
+
+    <h1 class="details-title">Détails du film</h1>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="movie-info">
+
+        <p>
+            <strong>Id :</strong> @Model.Id
+        </p>
+
+        <p>
+            <strong>Nom :</strong> @Model.Name
+        </p>
+
+        <p>
+            <strong>Genre :</strong> @(Model.Genre?.Name ?? "Non renseigné")
+        </p>
+
+        <p>
+            <strong>Disponibilité :</strong>
+
+            @if (Model.IsAvailable)
+            {
+                <span class="status available">
+                    Disponible
+                </span>
+            }
+            else
+            {
+                <span class="status unavailable">
+                    Loué
+                </span>
+            }
+        </p>
+
+    </div>
+
+    @if (Model.IsAvailable)
+    {
+        <form asp-action="Rent"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            <button type="submit" class="btn-rent">
+                Louer ce film
+            </button>
+
+        </form>
+    }
+    else
+    {
+        <p class="text-danger">
+            Ce film n'est actuellement pas disponible à la location.
+        </p>
+    }
+
+    <a asp-action="Index" class="btn-back">
+        ← Retour à la liste
+    </a>
+
 </div>
-
-<a asp-action="Index">Retour à la liste</a>
