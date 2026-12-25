@@ -4,6 +4,7 @@ using ASPCoreFirstApp.Settings;
 using Microsoft.EntityFrameworkCore;
 using ASPCoreFirstApp.Data;
 using ASPCoreFirstApp.Services;
+using ASPCoreFirstApp.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<MongoDbSettings>(
@@ -25,6 +26,10 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection2")));
 builder.Services.AddScoped<RentalService>();
+builder.Services.AddScoped(
+    typeof(IGenericRepository<,>),
+    typeof(GenericRepository<,>)
+);
 
 var app = builder.Build();
 
