@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using ASPCoreFirstApp.Data;
 using ASPCoreFirstApp.Services;
 using ASPCoreFirstApp.Repositories;
+using ASPCoreFirstApp.Models;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<MongoDbSettings>(
@@ -30,8 +32,39 @@ builder.Services.AddScoped(
     typeof(IGenericRepository<,>),
     typeof(GenericRepository<,>)
 );
+builder.Services.AddScoped<IMovieService, MovieService>();
+builder.Services.AddScoped<IRentalService, RentalService>();
+// Identity
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(
+    options => options.SignIn.RequireConfirmedAccount = false)
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<AppIdentityDbContext>();
+
+builder.Services.AddRazorPages();
 
 var app = builder.Build();
+app.UseHttpsRedirection();
+
+app.UseStaticFiles();
+
+app.UseRouting();
+
+// Identifier l'utilisateur
+app.UseAuthentication();
+
+// Vérifier ses permissions
+app.UseAuthorization();
+
+// Activer les Razor Pages d'Identity
+app.MapRazorPages();
+
+// Routes MVC
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}"
+);
+
+app.Run();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

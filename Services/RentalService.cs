@@ -1,84 +1,63 @@
-
-using Microsoft.EntityFrameworkCore;
-using ASPCoreFirstApp.Models;
 using ASPCoreFirstApp.Data;
+using ASPCoreFirstApp.Models;
+using ASPCoreFirstApp.Repositories;
+using ASPCoreFirstApp.ViewModels;
+using Microsoft.EntityFrameworkCore;
 
 namespace ASPCoreFirstApp.Services
 {
-    public class RentalService
+    public class RentalService : IRentalService
     {
-        private readonly ApplicationDbContext _catalogContext;
-        private readonly RentalDbContext _rentalContext;
+        private readonly IGenericRepository<Rental, RentalDbContext>
+            _rentalRepository;
+
+        private readonly IGenericRepository<Movie, ApplicationDbContext>
+            _movieRepository;
 
         public RentalService(
-            ApplicationDbContext catalogContext,
-            RentalDbContext rentalContext)
+            IGenericRepository<Rental, RentalDbContext> rentalRepository,
+            IGenericRepository<Movie, ApplicationDbContext> movieRepository)
         {
-            _catalogContext = catalogContext;
-            _rentalContext = rentalContext;
+            _rentalRepository = rentalRepository;
+            _movieRepository = movieRepository;
         }
 
-        public async Task<(bool Success, string? ErrorMessage)> RentMovieAsync(
-            int movieId,
-            int customerId)
+        public async Task<IEnumerable<RentalHistoryItemVm>>
+            GetRentalHistoryAsync(int customerId)
         {
-            // 1. Chercher le film dans la base Catalogue
-            var movie = await _catalogContext.Movies
-                .FirstOrDefaultAsync(m => m.Id == movieId);
+            // Première requête : récupérer les locations du client.
+            var rentals = await _rentalRepository.Query()
+                .Where(r => r.CustomerId == customerId)
+                .OrderByDescending(r => r.RentedAt)
+                .ToListAsync();
 
-            if (movie == null)
+            if (!rentals.Any())
             {
-                return (false, "Le film demandé n'existe pas.");
+                return Enumerable.Empty<RentalHistoryItemVm>();
             }
 
-            // 2. Vérifier la disponibilité
-            if (!movie.IsAvailable)
-            {
-                return (false, "Ce film n'est plus disponible.");
-            }
+            // Extraire les identifiants des films.
+            var movieIds = rentals
+                .Select(r => r.MovieId)
+                .Distinct()
+                .ToList();
 
-            // 3. Vérifier l'existence du client
-            var customer = await _rentalContext.Customers
-                .FirstOrDefaultAsync(c => c.Id == customerId);
+            // Deuxième requête : récupérer les films concernés.
+            var movies = await _movieRepository.Query()
+                .Where(m => movieIds.Contains(m.Id))
+                .ToDictionaryAsync(m => m.Id, m => m.Name);
 
-            if (customer == null)
-            {
-                return (false, "Le client demandé n'existe pas.");
-            }
+            // Associer les locations et les films en mémoire.
+            var history = rentals
+                .Where(r => movies.ContainsKey(r.MovieId))
+                .Select(r => new RentalHistoryItemVm
+                {
+                    MovieName = movies[r.MovieId],
+                    RentedAt = r.RentedAt
+                })
+                .ToList();
 
-            // 4. Créer la location dans la base Rental
-            var rental = new Rental
-            {
-                MovieId = movieId,
-                CustomerId = customerId,
-                RentedAt = DateTime.Now
-            };
-
-            _rentalContext.Rentals.Add(rental);
-
-            await _rentalContext.SaveChangesAsync();
-
-            // 5. Rendre le film indisponible dans la base Catalogue
-            movie.IsAvailable = false;
-
-            try
-            {
-                await _catalogContext.SaveChangesAsync();
-
-                return (true, null);
-            }
-            catch (DbUpdateException)
-            {
-                // Compensation : supprimer la location
-                // si la mise à jour du catalogue échoue.
-                _rentalContext.Rentals.Remove(rental);
-                await _rentalContext.SaveChangesAsync();
-
-                return (
-                    false,
-                    "La location a échoué lors de la mise à jour du catalogue."
-                );
-            }
+            return history;
         }
     }
 }
